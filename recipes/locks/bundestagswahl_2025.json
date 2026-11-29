@@ -4,7 +4,7 @@
       "compute_framework": "mloda_plugins.compute_framework.base_implementations.pyarrow.table:PyArrowTable",
       "compute_framework_reason": "only allowed framework",
       "feature_group": "mloda_plugin_govdata.feature_groups.govdata.bundeswahlleiterin:BundeswahlleiterinReader",
-      "feature_group_hash": "92cf53f09165e9861b09a23ed34b80900f4e9dac2dcbbdc17bcfb0099db80f4f",
+      "feature_group_hash": "ebd2bea76069726fa18f2a0aee6b57c49006bb39ea4d208316feea66c5fa978c",
       "feature_names": [
         "Christlich-Soziale Union in Bayern e.V. Zweitstimmen Endg\u00fcltig",
         "Gebiet",

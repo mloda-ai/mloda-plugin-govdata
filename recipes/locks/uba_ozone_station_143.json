@@ -4,7 +4,7 @@
       "compute_framework": "mloda_plugins.compute_framework.base_implementations.pyarrow.table:PyArrowTable",
       "compute_framework_reason": "only allowed framework",
       "feature_group": "mloda_plugin_govdata.feature_groups.govdata.uba:UbaAirReader",
-      "feature_group_hash": "c48ac563bd53ec7f3d4d344af5e79678fd91d13b3f0cee053986d37db8ad1c74",
+      "feature_group_hash": "78af9855ec22ab6b7efe8f568c3ddde3ff225f102065ab56157d5a1b93f55af2",
       "feature_names": [
         "date_start",
         "index",

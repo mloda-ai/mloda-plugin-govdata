@@ -28,7 +28,7 @@ from mloda.user import DataAccessCollection, Options
 
 from ..govdata.core.discovery import DL_DE_BY_2_0
 from ..govdata.core.provenance import FetchedPayload, Provenance
-from ..govdata.reader import BaseGovDataReader
+from ..govdata.reader import BaseGovDataReader, unwrap_access
 from .core.api import GenesisClient, fetch_tablefile
 from .core.auth import DestatisCredentials, credentials_from_collection
 from .core.cache import CachedPayload, ParameterCache
@@ -82,7 +82,7 @@ class DestatisReader(BaseGovDataReader[DestatisLocator]):
         (match,) = matches
         # _abort raises a marked abort, or declines with the reason inside mloda's global filter probe.
         try:
-            access = cls._bind(match.access, data_access_collection)
+            access = cls._bind(unwrap_access(match.access)[0], data_access_collection)
         except (ValueError, GenesisAuthError) as exc:
             cls._abort(ValueError(str(exc)), code=CoreDeclineCode.CREDENTIALS_INVALID)
             return []

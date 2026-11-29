@@ -4,7 +4,7 @@
       "compute_framework": "mloda_plugins.compute_framework.base_implementations.pyarrow.table:PyArrowTable",
       "compute_framework_reason": "only allowed framework",
       "feature_group": "mloda_plugin_govdata.feature_groups.govdata.population:StuttgartPopulationReader",
-      "feature_group_hash": "9674a85ebf98c93122bac0dfa25974107bd37fbdd07d3eb782bf25db2f4fb9ff",
+      "feature_group_hash": "3622f63b30b167d310b9ea55d9732d6f6e2ba7d8396fd91b50a5313ea8d3245f",
       "feature_names": [
         "Alter in 10 Gruppen",
         "Einwohner",
