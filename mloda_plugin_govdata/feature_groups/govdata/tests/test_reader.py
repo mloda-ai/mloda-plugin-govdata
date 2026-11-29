@@ -406,7 +406,7 @@ def test_peek_elections_level2(fixtures_dir: Path, tmp_path: Path, monkeypatch: 
     ],
 )
 @respx.mock
-def test_peek_reads_with_the_layout_options(
+def test_peek_and_describe_columns_read_with_the_layout_options(
     url: str,
     fixture: str,
     options: dict[str, Any],
@@ -421,6 +421,11 @@ def test_peek_reads_with_the_layout_options(
     respx.get(url).mock(return_value=httpx.Response(200, content=payload, headers={"ETag": '"l1"'}))
     columns = BundeswahlleiterinReader.peek(url, options=options)
     assert (columns[text_column], columns[value_column]) == ("string", "double")
+    session = mloda.prepare([Feature(value_column, options=dict(options))], compute_frameworks=["PyArrowTable"])
+    [step] = [s for s in session.resolved_plan() if s.feature_group_name == BundeswahlleiterinReader.__name__]
+    assert step.data_access_identity == url
+    described = session.describe_columns(step)
+    assert (described[text_column], described[value_column]) == (DataType.STRING, DataType.DOUBLE)
 
 
 @pytest.mark.parametrize("bad_value", [-1, [5, 9]])
