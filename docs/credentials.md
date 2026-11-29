@@ -32,8 +32,6 @@ The plugin never reads the environment; the caller passes the credentials in.
    ```
 
    `DestatisCredentials.from_env(host).to_credential()` builds the entry from the env vars above. An entry counts only when its handle is a host name (`genesis`, `regionalstatistik`) or it carries a `host` key. Keys are `host`, `token`, `user`, `password`; several entries for one host are refused. The handle shows in `mloda.explain`, on the plan step and in the plan lock; the value never does.
-
-   The `genesis_credentials` options key is retired and refused at match time.
 2. `GenesisClient` takes `DestatisCredentials(host="genesis", token=...)` (or `user=..., password=...`) for direct protocol use.
 
 A cached selection needs no credentials; a cache miss with none registered raises `MissingCredentialsError` before any request. Credentials scoped to one host are refused on the other (`WrongHostCredentialsError`).

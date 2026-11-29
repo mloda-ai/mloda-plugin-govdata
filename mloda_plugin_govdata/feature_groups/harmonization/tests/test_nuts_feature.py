@@ -9,7 +9,6 @@ import respx
 from mloda.provider import FeatureChainParser
 from mloda.user import Feature, FeatureName, Options, mloda, resolve_feature
 
-from mloda_plugin_govdata.feature_groups.destatis.core.auth import OPTION_GENESIS_CREDENTIALS
 from mloda_plugin_govdata.feature_groups.destatis.reader import DestatisReader
 from mloda_plugin_govdata.feature_groups.govdata.core.cache import CacheMissError
 from mloda_plugin_govdata.feature_groups.harmonization.core.crosswalk import NutsCrosswalk
@@ -83,8 +82,7 @@ def test_the_child_is_the_key_column_with_the_locator_forwarded() -> None:
     assert str(child.name) == KEY
     assert child.forward_group is None
     assert child.forward_group_exclude == frozenset({"nuts_version", "nuts_on_unmatched", "in_features"})
-    assert child.forward_group is None
-    assert child.inherit_context_keys == frozenset({OPTION_GENESIS_CREDENTIALS})
+    assert not child.inherit_context_keys
 
 
 @respx.mock

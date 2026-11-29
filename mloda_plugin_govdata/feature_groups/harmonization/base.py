@@ -16,7 +16,6 @@ from mloda.provider import (
 from mloda.user import Feature, FeatureName, Options
 from mloda.user.pyarrow import PyArrowTable
 
-from ..destatis.core.auth import OPTION_GENESIS_CREDENTIALS
 from ..govdata.core.cache import DEFAULT_CACHE_DIR, CacheMissError, DownloadCache
 from .core.reference.download import fetch_pinned
 from .core.reference.sources import ReferenceCopy, ReferenceSource
@@ -38,8 +37,6 @@ class HarmonizationFeature(FeatureChainParserMixin, FeatureGroup):
     """
 
     cache_dir: ClassVar[str] = str(DEFAULT_CACHE_DIR)  # reference tables are read offline from here
-    # Context keys the children pull from the consumer: the retired credential key, so the reader refuses it.
-    inherited_context_keys: ClassVar[frozenset[str]] = frozenset({OPTION_GENESIS_CREDENTIALS})
 
     @classmethod
     def fetch_reference(cls) -> None:
@@ -123,11 +120,7 @@ class HarmonizationFeature(FeatureChainParserMixin, FeatureGroup):
 
     @classmethod
     def child(cls, name: str) -> Feature:
-        return Feature(
-            name,
-            forward_group_exclude=cls.declared_option_keys(),
-            inherit_context_keys=cls.inherited_context_keys,
-        )
+        return Feature(name, forward_group_exclude=cls.declared_option_keys())
 
     def single_source_child(self, options: Options, feature_name: FeatureName) -> set[Feature] | None:
         """The one parsed source column, re-wrapped as this group's own child.

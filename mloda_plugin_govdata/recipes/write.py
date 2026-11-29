@@ -24,6 +24,7 @@ SUPPORTED_FEATURE_PARAMETERS: frozenset[str] = frozenset(
     {"name", "options", "link", "feature_group", "domain", "implementation", "keep_index", "index"}
 )
 # Attribute name, its default, and the option key mloda also reads it from (then it round-trips with the options).
+# split_context_keys is read from Options.explicit_split_context_keys: mloda keeps it there, not on the Feature.
 _UNSUPPORTED: tuple[tuple[str, Any, str | None], ...] = (
     ("data_type", None, None),
     ("compute_frameworks", None, "compute_framework"),
@@ -31,6 +32,7 @@ _UNSUPPORTED: tuple[tuple[str, Any, str | None], ...] = (
     ("forward_group", None, None),
     ("forward_group_exclude", frozenset(), None),
     ("inherit_context_keys", frozenset(), None),
+    ("split_context_keys", frozenset(), None),
     ("required_declarations", None, None),
     ("_connection_holder", None, None),
 )
@@ -84,7 +86,9 @@ def _feature_item(feature: Feature, position: int) -> dict[str, Any]:
     # What mloda derives from the options alone; a constructor argument that differs would be lost.
     from_options = Feature(str(feature.name), options=Options(group=dict(options.group), context=dict(options.context)))
     for attribute, default, option_key in _UNSUPPORTED:
-        value = getattr(feature, attribute)
+        value = (
+            options.explicit_split_context_keys if attribute == "split_context_keys" else getattr(feature, attribute)
+        )
         if _same(value, default) or (option_key is not None and _same(value, getattr(from_options, attribute))):
             continue
         raise RecipeError(

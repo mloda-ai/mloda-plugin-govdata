@@ -6,7 +6,7 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from mloda.user import Credential, DataAccessCollection, Options
+from mloda.user import Credential, DataAccessCollection
 
 from .errors import MissingCredentialsError, WrongHostCredentialsError
 from .hosts import GenesisHost
@@ -14,9 +14,6 @@ from .hosts import GenesisHost
 # Suffixes joined with the host prefix: GENESIS_TOKEN, REGIONALSTATISTIK_USER, ... (a tuple, so
 # no *_PASSWORD named constant exists for bandit B105 to flag).
 ENV_SUFFIXES: tuple[str, str, str] = ("TOKEN", "USER", "PASSWORD")
-
-# Retired Options key: refused wherever it appears; credentials go in the run's DataAccessCollection.
-OPTION_GENESIS_CREDENTIALS = "genesis_credentials"
 
 _REDACTED = "<redacted>"
 
@@ -163,12 +160,3 @@ def _destatis_credentials(handle: str, entry: Mapping[str, object], host: str) -
         return DestatisCredentials(host=host, **fields)  # type: ignore[arg-type]
     except ValueError as exc:  # __post_init__ names fields only, never values
         raise ValueError(f"Credentials {handle!r}: {exc}") from None
-
-
-def refuse_option_credentials(options: Options, host: GenesisHost) -> None:
-    """Raise when ``options`` carry the retired credential key, in group or context; never names its value."""
-    if OPTION_GENESIS_CREDENTIALS in options.group or OPTION_GENESIS_CREDENTIALS in options.context:
-        raise ValueError(
-            f"Options key {OPTION_GENESIS_CREDENTIALS!r} is no longer read: register the credential in the run's "
-            f"DataAccessCollection under the handle {host.name!r}."
-        )

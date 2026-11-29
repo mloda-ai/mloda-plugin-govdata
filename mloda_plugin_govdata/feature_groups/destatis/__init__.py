@@ -2,12 +2,11 @@
 
 GENESIS is the database software and its REST API. ``genesis`` (GENESIS-Online, Destatis) and ``regionalstatistik``
 (Regionaldatenbank, run by IT.NRW) are two installations of it, each with its own registration. By convention
-``Destatis*`` classes face mloda and ``Genesis*`` classes speak the protocol. ``OPTION_GENESIS_CREDENTIALS`` names a
-retired option, refused at match time: credentials go in the run's ``DataAccessCollection``.
+``Destatis*`` classes face mloda and ``Genesis*`` classes speak the protocol.
 """
 
 from .core.api import GenesisClient
-from .core.auth import OPTION_GENESIS_CREDENTIALS, DestatisCredentials
+from .core.auth import DestatisCredentials
 from .core.errors import (
     GenesisAuthError,
     GenesisBackendError,
@@ -28,7 +27,6 @@ from .reader import DestatisReader
 
 __all__ = [
     "GENESIS_ONLINE",
-    "OPTION_GENESIS_CREDENTIALS",
     "REGIONALSTATISTIK",
     "DestatisCredentials",
     "DestatisLocator",

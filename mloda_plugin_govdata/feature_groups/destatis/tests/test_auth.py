@@ -3,13 +3,11 @@
 from typing import Any
 
 import pytest
-from mloda.user import Credential, DataAccessCollection, Options
+from mloda.user import Credential, DataAccessCollection
 
 from mloda_plugin_govdata.feature_groups.destatis.core.auth import (
-    OPTION_GENESIS_CREDENTIALS,
     DestatisCredentials,
     credentials_from_collection,
-    refuse_option_credentials,
     resolve_credentials,
 )
 from mloda_plugin_govdata.feature_groups.destatis.core.errors import MissingCredentialsError, WrongHostCredentialsError
@@ -43,20 +41,6 @@ def test_repr_and_str_redact() -> None:
         assert TOKEN not in text and USER not in text and PASSWORD not in text
         assert "<redacted>" in text
     assert credentials.secrets() == (TOKEN, USER, PASSWORD)
-
-
-@pytest.mark.parametrize(
-    "options",
-    [
-        Options(context={OPTION_GENESIS_CREDENTIALS: DestatisCredentials(token=TOKEN)}),
-        Options(context={OPTION_GENESIS_CREDENTIALS: {"token": TOKEN}}),
-        Options(group={OPTION_GENESIS_CREDENTIALS: TOKEN}),
-    ],
-)
-def test_the_retired_option_key_is_refused_without_its_value(options: Options) -> None:
-    with pytest.raises(ValueError, match="DataAccessCollection under the handle 'regionalstatistik'") as excinfo:
-        refuse_option_credentials(options, REGIONALSTATISTIK)
-    assert TOKEN not in str(excinfo.value)
 
 
 def test_control_characters_and_non_latin1_are_refused_without_echo() -> None:
@@ -125,12 +109,6 @@ def test_to_credential_round_trips_through_the_collection(credentials: DestatisC
         collection, GENESIS_ONLINE if credentials.host == "genesis" else REGIONALSTATISTIK
     )
     assert found is not None and found[1] == credentials
-
-
-def test_options_without_the_retired_key_pass() -> None:
-    refuse_option_credentials(
-        Options({"DestatisReader": "12411-0015"}, context={"in_features": "value"}), GENESIS_ONLINE
-    )
 
 
 def test_unknown_host_with_explicit_prefix() -> None:
