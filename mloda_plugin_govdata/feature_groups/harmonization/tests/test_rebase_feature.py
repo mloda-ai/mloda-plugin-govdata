@@ -26,7 +26,6 @@ from mloda.user import (
     resolve_feature,
 )
 
-from mloda_plugin_govdata.feature_groups.destatis.core.auth import OPTION_GENESIS_CREDENTIALS, DestatisCredentials
 from mloda_plugin_govdata.feature_groups.destatis.reader import DestatisReader
 from mloda_plugin_govdata.feature_groups.govdata.core.cache import CacheMissError, DownloadCache
 from mloda_plugin_govdata.feature_groups.harmonization.core.rebase import (
@@ -122,7 +121,7 @@ def test_children_carry_the_locator_and_leave_the_group_keys_behind() -> None:
     for child in children:
         assert child.forward_group is None  # the reader locator forwards by default
         assert {"rebase_from_year", "rebase_to_year", "rebase_share"} <= child.forward_group_exclude
-        assert child.inherit_context_keys == frozenset({OPTION_GENESIS_CREDENTIALS})
+        assert not child.inherit_context_keys
     configured = Options(group=YEARS, context={"in_features": "value"})
     assert {
         str(c.name)
@@ -468,23 +467,6 @@ def test_options_reach_the_module(
     assert seen["source"] is EXTRACT
     assert (seen["from_year"], seen["to_year"], seen["share"], seen["tolerance"]) == (2015, 2016, "area", 1e-3)
     assert (seen["on_unmatched"], seen["on_incomplete"]) == ("flag", "drop")
-
-
-@respx.mock
-def test_the_retired_credential_option_travels_down_a_chain_and_is_refused(
-    genesis: Callable[[str], respx.Route], extract_keys: None, no_genesis_env: None
-) -> None:
-    route = genesis(GOETTINGEN_ZIP)
-    feature = Feature(
-        "value__rebased",
-        Options(
-            group={DestatisReader.__name__: GOETTINGEN_LOCATOR, **YEARS},
-            context={OPTION_GENESIS_CREDENTIALS: DestatisCredentials(token="explicit-token")},
-        ),
-    )
-    with pytest.raises(ValueError, match="under the handle 'genesis'") as excinfo:
-        _run([feature])
-    assert "explicit-token" not in str(excinfo.value) and route.calls.call_count == 0
 
 
 @respx.mock

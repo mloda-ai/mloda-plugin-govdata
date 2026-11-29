@@ -842,10 +842,10 @@ wheels = [
 
 [[package]]
 name = "mloda"
-version = "0.20.0"
+version = "0.22.0"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ac/6b/ba3721a820c64ad42036d1cd6e92a06b00ec94c20a1dc89ae4392409f9dc/mloda-0.20.0-py3-none-any.whl", hash = "sha256:b742173735a4e54e85ef6e88e0cd40a555b23c62fe24792eb02a1be252155a2d", size = 973643, upload-time = "2026-11-13T15:38:33.493Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/2a/277996946fa371163d6c3e2087c18d16856bf2bb355f662f37fd2172ffc0/mloda-0.22.0-py3-none-any.whl", hash = "sha256:b41ed39178e749f348a69fbf2e90766d898a13c0aa6b429273b34987aa5012f3", size = 1009112, upload-time = "2026-11-25T19:33:25.024Z" },
 ]
 
 [[package]]
@@ -892,7 +892,7 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.27" },
     { name = "hypothesis", marker = "extra == 'dev'" },
     { name = "marimo", marker = "extra == 'demo'", specifier = ">=0.14" },
-    { name = "mloda", specifier = ">=0.20.0,<0.21.0" },
+    { name = "mloda", specifier = ">=0.22.0,<0.23.0" },
     { name = "mypy", marker = "extra == 'dev'" },
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "packaging", marker = "extra == 'dev'", specifier = ">=24.2" },

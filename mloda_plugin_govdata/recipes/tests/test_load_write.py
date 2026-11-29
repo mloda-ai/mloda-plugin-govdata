@@ -237,6 +237,7 @@ def test_every_feature_constructor_parameter_is_either_carried_or_refused() -> N
         (Feature("x", forward_group=["k"]), "forward_group"),
         (Feature("x", forward_group_exclude=["k"]), "forward_group_exclude"),
         (Feature("x", inherit_context_keys=["k"]), "inherit_context_keys"),
+        (Feature("x", Options(context={"k": 1}), split_context_keys=["k"]), "split_context_keys"),
         (Feature("x", required_declarations={"k": "v"}), "required_declarations"),
         (Feature("x", connection=sqlite3.connect(":memory:")), "_connection_holder"),
     ],

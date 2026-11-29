@@ -15,7 +15,6 @@ from mloda.provider import FeatureSet, SourceMatch
 from mloda.steward import write_plan_lock
 from mloda.user import Credential, DataAccessCollection, Feature, Options, mloda
 
-from mloda_plugin_govdata.feature_groups.destatis.core.auth import OPTION_GENESIS_CREDENTIALS, DestatisCredentials
 from mloda_plugin_govdata.feature_groups.destatis.core.cache import ParameterCache
 from mloda_plugin_govdata.feature_groups.destatis.core.hosts import GENESIS_ONLINE, REGIONALSTATISTIK
 from mloda_plugin_govdata.feature_groups.destatis.locator import DestatisLocator
@@ -211,21 +210,6 @@ def _env_token_only(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
 
 def _bound_handles(result: Any) -> set[str | None]:
     return {step.bound_credential_handle for step in result.plan if step.feature_group_name == "DestatisReader"}
-
-
-@respx.mock
-def test_the_retired_credential_option_is_refused_before_any_request(
-    fixtures_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    _env_token_only(monkeypatch, tmp_path)
-    route = _mock_tablefile((fixtures_dir / "ffcsv" / FFCSV_FIXTURE).read_bytes())
-    options = Options(
-        group={DestatisReader.__name__: TABLE_CODE},
-        context={OPTION_GENESIS_CREDENTIALS: DestatisCredentials(token=TOKEN)},
-    )
-    with pytest.raises(ValueError, match="under the handle 'genesis'") as excinfo:
-        mloda.run_all([Feature("value", options=options)], compute_frameworks=["PyArrowTable"])
-    assert TOKEN not in str(excinfo.value) and route.calls.call_count == 0
 
 
 @respx.mock
