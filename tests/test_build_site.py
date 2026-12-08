@@ -119,7 +119,13 @@ def test_index_links_every_tutorial_with_its_docstring_line(tmp_path: Path, toke
         assert f'href="marimo/{name}"' in index
     assert '<a href="01_first.html">Tutorial 1: read &lt;one&gt; &amp; two.</a>' in index
     assert '<a href="02_second.html">Tutorial 2: the next one.</a>' in index
-    for expected in ('charset="utf-8"', "snapshot", "docs/schnellstart.md", "Funding code: 16IS26S11"):
+    for expected in (
+        'charset="utf-8"',
+        "snapshot",
+        "docs/schnellstart.md",
+        "Funding code: 16IS26S11",
+        'href="https://www.prototypefund.de/projects/mloda-plugin-govdata"',
+    ):
         assert expected in index
     assert "jsDelivr" not in index
     assert "<img" not in index  # the ministry logo needs approval first

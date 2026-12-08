@@ -136,7 +136,7 @@ notebooks yourself, see the <a href="{REPO_URL}#tutorials-and-demos">README</a>
 from this site (<a href="{_VIEWER}/LICENSE.txt">license</a>; <a href="{_VIEWER}/third_party.txt">bundled packages</a>
 and <a href="{_VIEWER}/third_party_licenses.txt">their licenses</a>).</p>
 <p>Funded by the German Federal Ministry of Research, Technology and Space (BMFTR) through the
-<a href="https://prototypefund.de">Prototype Fund</a>, supported by the
+<a href="https://www.prototypefund.de/projects/mloda-plugin-govdata">Prototype Fund</a>, supported by the
 <a href="https://okfn.de">Open Knowledge Foundation Deutschland</a>. Funding code: 16IS26S11.</p>
 <p>{_LEGAL}</p>
 </body>
