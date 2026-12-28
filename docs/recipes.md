@@ -29,17 +29,8 @@ recipe.compliance.sources[0].attribution  # what to print next to the result
     }
   ],
   "compliance": {
-    "sources": [
-      {
-        "license": "DL-DE-BY-2.0",
-        "attribution": "(c) Statistisches Bundesamt (Destatis), 2026",
-        "dataset_uri": "https://genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0010",
-        "retrieved_at": "2026-09-08T00:00:00Z",
-        "sha256": "aba0f99e3b8eef1f4d975c0e2ed3d7323024dd8a798dbd875e35ae34447f3916",
-        "modifications": ["ffcsv reply parsed into a typed table"],
-        "credential_env": ["GENESIS_TOKEN"]
-      }
-    ],
+    "metadata_version": 1,
+    "sources": [{"title": "...", "reference_dates": {"first": "2024-12-31", "last": "2024-12-31"}, "...": "..."}],
     "notes": "optional: census breaks, caveats"
   }
 }
@@ -56,11 +47,9 @@ recipe.compliance.sources[0].attribution  # what to print next to the result
   a `discriminator` of option key/value pairs picking the node. mloda matches a discriminator by exact
   equality with the feature's option value, so use the same locator form on both sides. Two links that
   differ only by their discriminators stay distinct, so both can be in one recipe's `links` block.
-- `compliance.sources`: one entry per data source with `license`, `attribution`, `dataset_uri`,
-  `retrieved_at` (timezone-aware), the payload `sha256`, `modifications` (what the reader changes; dl-de/by-2-0
-  requires marking changes), and `credential_env` (the env-var names of the source's default credential path,
-  never values; metadata only, nothing reads it; a GENESIS source names `GENESIS_TOKEN`, the user plus password
-  pair from [credentials.md](credentials.md) works the same).
+- `compliance`: source, reference dates, and license of every data source, in the fields of the
+  [recipe metadata standard](recipe-metadata.md). Nothing reads `credential_env`; a GENESIS source names
+  `GENESIS_TOKEN`, the user plus password pair from [credentials.md](credentials.md) works the same.
 
 ## What round-trips
 

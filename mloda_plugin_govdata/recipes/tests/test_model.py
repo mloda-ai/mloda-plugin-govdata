@@ -10,6 +10,8 @@ from mloda_plugin_govdata.recipes.credential_scan import TOKEN_RUN_LENGTH, envir
 
 LOCATOR = {"name": "12411-0010", "startyear": 2024, "endyear": 2024}
 SOURCE: dict[str, Any] = {
+    "title": "Fortschreibung des Bevölkerungsstandes: Bundesländer, Stichtag",
+    "reference_dates": {"first": "2024-12-31", "last": "2024-12-31"},
     "license": "DL-DE-BY-2.0",
     "attribution": "(c) Statistisches Bundesamt (Destatis), 2026",
     "dataset_uri": "https://genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0010",
@@ -28,10 +30,14 @@ def _recipe(**overrides: Any) -> dict[str, Any]:
     document: dict[str, Any] = {
         "features": [{"name": "value", "options": {"DestatisReader": dict(LOCATOR)}}],
         "links": [],
-        "compliance": {"sources": [dict(SOURCE)]},
+        "compliance": _compliance(dict(SOURCE)),
     }
     document.update(overrides)
     return document
+
+
+def _compliance(*sources: dict[str, Any], **overrides: Any) -> dict[str, Any]:
+    return {"metadata_version": 1, "sources": list(sources), **overrides}
 
 
 def _source(**overrides: Any) -> dict[str, Any]:
@@ -71,7 +77,7 @@ def test_mloda_cross_field_rules_name_the_item() -> None:
 
 
 def test_minimal_recipe_validates_and_links_default_to_empty() -> None:
-    recipe = Recipe.model_validate({"features": ["value"], "compliance": {"sources": [SOURCE]}})
+    recipe = Recipe.model_validate({"features": ["value"], "compliance": _compliance(SOURCE)})
     assert recipe.links == []
     assert recipe.features == ["value"]
 
@@ -102,7 +108,15 @@ def test_compliance_is_required_with_at_least_one_source() -> None:
     document = _recipe()
     del document["compliance"]
     _rejects(document, "compliance: Field required")
-    _rejects(_recipe(compliance={"sources": []}), "compliance.sources: List should have at least 1 item")
+    _rejects(_recipe(compliance=_compliance()), "compliance.sources: List should have at least 1 item")
+
+
+def test_the_metadata_standard_fields_are_required() -> None:
+    _rejects(_recipe(compliance={"sources": [SOURCE]}), "compliance.metadata_version: Field required")
+    _rejects(_recipe(compliance=_compliance(SOURCE, metadata_version=2)), "compliance.metadata_version: Input should")
+    for field in ("title", "reference_dates"):
+        source = {key: value for key, value in SOURCE.items() if key != field}
+        _rejects(_recipe(compliance=_compliance(source)), f"compliance.sources.0.{field}: Field required")
 
 
 @pytest.mark.parametrize(
@@ -114,13 +128,25 @@ def test_compliance_is_required_with_at_least_one_source() -> None:
         ("retrieved_at", "yesterday", "retrieved_at"),
         ("dataset_uri", "genesis.destatis.de/12411-0010", "URI with a scheme"),
         ("license", "", "at least 1 character"),
+        ("title", " ", "sources.0.title: String should match pattern"),
+        ("reference_dates", {"first": "31.12.2024", "last": "2024-12-31"}, "first: must be a YYYY-MM-DD date"),
+        ("reference_dates", {"first": 1735603200, "last": "2024-12-31"}, "first: must be a YYYY-MM-DD date"),
+        ("reference_dates", {"first": "2024-12-31", "last": "2024-12-31T00:00:00"}, "last: must be a YYYY-MM-DD date"),
+        ("reference_dates", {"first": "2024-12-31", "last": "2023-12-31", "pattern": "x"}, "last is before first"),
+        ("reference_dates", {"first": "2023-12-31", "last": "2024-12-31"}, "a range needs a pattern"),
+        (
+            "reference_dates",
+            {"first": "2024-12-31", "last": "2024-12-31", "pattern": " "},
+            "pattern: String should match pattern",
+        ),
+        ("reference_dates", {"first": "2024-12-31", "last": "2024-12-31", "day": "x"}, "day: Extra inputs are not"),
         ("credential_env", ["genesis_token"], r"env-var names only \(e.g. GENESIS_TOKEN\); entries \[0\] are not"),
         ("credential_env", ["GENESIS_TOKEN", "GENESIS TOKEN"], r"entries \[1\] are not"),
         ("credential_env", "GENESIS_TOKEN", "credential_env"),
     ],
 )
 def test_source_compliance_fields_are_validated(field: str, value: Any, match: str) -> None:
-    _rejects(_recipe(compliance={"sources": [_source(**{field: value})]}), match)
+    _rejects(_recipe(compliance=_compliance(_source(**{field: value}))), match)
 
 
 def test_link_join_must_be_a_supported_type() -> None:
@@ -190,9 +216,12 @@ def test_a_token_shaped_value_is_rejected_wherever_it_appears() -> None:
     _rejects(_recipe(features=[{"name": "value", "options": {"DestatisReader": TOKEN_LIKE}}]), message)
     _rejects(_recipe(features=[TOKEN_LIKE]), message)
     _rejects(_recipe(features=[{"name": "value", "options": {"url": f"https://host/data?key={TOKEN_LIKE}"}}]), message)
-    _rejects(_recipe(compliance={"sources": [_source(attribution=TOKEN_LIKE)]}), message)
-    _rejects(_recipe(compliance={"sources": [_source(modifications=[TOKEN_LIKE])]}), message)
-    _rejects(_recipe(compliance={"sources": [SOURCE], "notes": f"see {TOKEN_LIKE}"}), message)
+    _rejects(_recipe(compliance=_compliance(_source(attribution=TOKEN_LIKE))), message)
+    _rejects(_recipe(compliance=_compliance(_source(modifications=[TOKEN_LIKE]))), message)
+    _rejects(_recipe(compliance=_compliance(_source(title=TOKEN_LIKE))), message)
+    dates = dict(SOURCE["reference_dates"], pattern=TOKEN_LIKE)
+    _rejects(_recipe(compliance=_compliance(_source(reference_dates=dates))), message)
+    _rejects(_recipe(compliance=_compliance(SOURCE, notes=f"see {TOKEN_LIKE}")), message)
     _rejects(_recipe(links=[_link({"BundeswahlleiterinReader": TOKEN_LIKE})]), message)
     _rejects(
         _recipe(features=[{"name": "value", "options": {TOKEN_LIKE: "x"}}]),
@@ -212,7 +241,7 @@ def test_a_key_named_like_an_exempt_compliance_field_is_not_exempt() -> None:
         "looks like an API token",
     )
     _rejects(_recipe(links=[_link({"sha256": TOKEN_LIKE})]), "looks like an API token")
-    _rejects(_recipe(compliance={"sources": [_source(sha256=TOKEN_LIKE + "a" * (64 - len(TOKEN_LIKE)))]}), "hex digits")
+    _rejects(_recipe(compliance=_compliance(_source(sha256=TOKEN_LIKE + "a" * (64 - len(TOKEN_LIKE))))), "hex digits")
 
 
 @pytest.mark.parametrize(
@@ -236,7 +265,7 @@ def test_ordinary_values_pass_the_token_shape(value: str) -> None:
 
 def test_the_sha256_field_is_exempt_but_a_hash_elsewhere_is_not() -> None:
     Recipe.model_validate(_recipe())
-    _rejects(_recipe(compliance={"sources": [_source(attribution=SOURCE["sha256"])]}), "looks like an API token")
+    _rejects(_recipe(compliance=_compliance(_source(attribution=SOURCE["sha256"]))), "looks like an API token")
 
 
 def test_a_url_with_credentials_in_front_of_the_host_is_rejected() -> None:
@@ -244,7 +273,7 @@ def test_a_url_with_credentials_in_front_of_the_host_is_rejected() -> None:
     _rejects(
         _recipe(features=[{"name": "v", "options": {"GovDataReader": "https://user:pw@ckan.govdata.de/x"}}]), message
     )
-    _rejects(_recipe(compliance={"sources": [_source(dataset_uri="https://user@host/x")]}), message)
+    _rejects(_recipe(compliance=_compliance(_source(dataset_uri="https://user@host/x"))), message)
     Recipe.model_validate(_recipe(features=[{"name": "v", "options": {"GovDataReader": "https://host/x@y"}}]))
 
 
@@ -252,7 +281,7 @@ def test_values_of_the_environments_own_credentials_are_rejected(monkeypatch: py
     monkeypatch.setenv("GENESIS_TOKEN", "sekret-value-1")
     monkeypatch.setenv("REGIONALSTATISTIK_PASSWORD", "p@ss w0rd!")
     uri = "https://genesis.destatis.de/x?token=SEKRET-value-1"
-    _rejects(_recipe(compliance={"sources": [_source(dataset_uri=uri)]}), "value of a GENESIS credential")
+    _rejects(_recipe(compliance=_compliance(_source(dataset_uri=uri))), "value of a GENESIS credential")
     encoded = {"name": "value", "options": {"DestatisReader": "https://host/?p=p%40ss%20w0rd%21"}}
     _rejects(_recipe(features=[encoded]), "value of a GENESIS credential")
     _rejects(
@@ -266,7 +295,7 @@ def test_a_plain_word_user_name_is_not_scanned_but_an_identifier_shaped_one_is(m
     monkeypatch.setenv("GENESIS_USER", "destatis")
     Recipe.model_validate(_recipe())
     monkeypatch.setenv("GENESIS_USER", "max.mustermann@example.org")
-    _rejects(_recipe(compliance={"sources": [SOURCE], "notes": "ask Max.Mustermann@example.org"}), "GENESIS credential")
+    _rejects(_recipe(compliance=_compliance(SOURCE, notes="ask Max.Mustermann@example.org")), "GENESIS credential")
 
 
 def test_environment_secrets_cover_known_hosts_and_skip_short_or_word_like_values() -> None:
@@ -291,17 +320,18 @@ def test_error_messages_never_echo_the_rejected_value(monkeypatch: pytest.Monkey
         (_recipe(features=[{"name": "value", "options": {"DestatisReader": TOKEN_LIKE}}]), "API token"),
         (_recipe(features=[{"name": "value", "options": {TOKEN_LIKE: "x"}}]), "API token"),
         (_recipe(features=[{"name": TOKEN_LIKE, "bogus": 1}]), "API token"),
+        (_recipe(compliance=_compliance(SOURCE, **{TOKEN_LIKE: 1})), "compliance.<hidden>: Extra inputs"),
         (_recipe(features=[{"name": "value", "in_features": TOKEN_LIKE}]), "in_features"),
-        (_recipe(compliance={"sources": [_source(dataset_uri=TOKEN_LIKE)]}), "URI with a scheme"),
-        (_recipe(compliance={"sources": [_source(credential_env=[TOKEN_LIKE])]}), "env-var names only"),
-        (_recipe(compliance={"sources": [_source(credential_env=["hunter2-passphrase"])]}), "env-var names only"),
+        (_recipe(compliance=_compliance(_source(dataset_uri=TOKEN_LIKE))), "URI with a scheme"),
+        (_recipe(compliance=_compliance(_source(credential_env=[TOKEN_LIKE]))), "env-var names only"),
+        (_recipe(compliance=_compliance(_source(credential_env=["hunter2-passphrase"]))), "env-var names only"),
     ]
     for document, match in cases:
         error = _rejects(document, match)
         assert TOKEN_LIKE not in str(error) and "hunter2" not in str(error)
     monkeypatch.setenv("GENESIS_TOKEN", "sekret-value-1")
     for document in (
-        _recipe(compliance={"sources": [SOURCE], "notes": "sekret-value-1"}),
+        _recipe(compliance=_compliance(SOURCE, notes="sekret-value-1")),
         _recipe(features=[{"name": "value", "options": {"sekret-value-1": "x"}}]),
         _recipe(features=[{"name": "value", "options": {"sekret-value-1": {"nested": "x"}}}]),
     ):

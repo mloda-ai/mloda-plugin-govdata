@@ -24,8 +24,15 @@
   ],
   "links": [],
   "compliance": {
+    "metadata_version": 1,
     "sources": [
       {
+        "title": "Fortschreibung des Bevölkerungsstandes: Kreise, Stichtag",
+        "reference_dates": {
+          "first": "2013-12-31",
+          "last": "2017-12-31",
+          "pattern": "every 31 December"
+        },
         "license": "DL-DE-BY-2.0",
         "attribution": "(c) Statistisches Bundesamt (Destatis), 2026",
         "dataset_uri": "https://genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0015",
@@ -41,6 +48,12 @@
         ]
       },
       {
+        "title": "BBSR Umsteigeschlüssel Kreise, sheet 2015-2016",
+        "reference_dates": {
+          "first": "2015-12-31",
+          "last": "2016-12-31",
+          "pattern": "the two territorial states the sheet links"
+        },
         "license": "DL-DE-BY-2.0",
         "attribution": "Laufende Raumbeobachtung des BBSR",
         "dataset_uri": "https://www.bbsr.bund.de/BBSR/DE/forschung/raumbeobachtung/Raumabgrenzungen/umstiegsschluessel/ref-kreise-1990-2024.xlsx?__blob=publicationFile&v=2",

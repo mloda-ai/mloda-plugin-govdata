@@ -16,7 +16,14 @@ from mloda_plugin_govdata.feature_groups.harmonization.core.reference.sources im
 from mloda_plugin_govdata.recipes import load_recipe
 from scripts.write_recipes import CONFIGURATION_BASED_NAME, KREIS_POPULATION_REBASED
 
-from .conftest import EXPECTED_DIR, FFCSV_FIXTURES, GOETTINGEN_ZIP, ffcsv_zip_with_rows, run
+from .conftest import (
+    EXPECTED_DIR,
+    FFCSV_FIXTURES,
+    GOETTINGEN_ZIP,
+    assert_reference_dates_match,
+    ffcsv_zip_with_rows,
+    run,
+)
 
 Genesis = Callable[[Mapping[str, str | bytes]], respx.Route]
 PARTS = ("key", "year", "value", "flag", "sources", "marker", "issues", "provenance")
@@ -37,6 +44,7 @@ def test_the_recipe_pins_the_captured_table_and_the_bbsr_file(recipes_dir: Path)
     destatis, bbsr = load_recipe(recipes_dir / KREIS_POPULATION_REBASED.file).compliance.sources
     assert destatis.sha256 == hashlib.sha256((FFCSV_FIXTURES / GOETTINGEN_ZIP).read_bytes()).hexdigest()
     assert destatis.credential_env == ["GENESIS_TOKEN"]
+    assert_reference_dates_match(destatis, GOETTINGEN_ZIP)
     assert (bbsr.sha256, bbsr.dataset_uri, bbsr.credential_env) == (BBSR_KREISE.sha256, BBSR_KREISE.url, [])
 
 

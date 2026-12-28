@@ -51,8 +51,14 @@
   ],
   "links": [],
   "compliance": {
+    "metadata_version": 1,
     "sources": [
       {
+        "title": "Bundestagswahl 2025: Amtliches Endergebnis (kerg.csv)",
+        "reference_dates": {
+          "first": "2025-02-23",
+          "last": "2025-02-23"
+        },
         "license": "DL-DE-BY-2.0",
         "attribution": "(c) Die Bundeswahlleiterin, Wiesbaden 2025",
         "dataset_uri": "https://www.bundeswahlleiterin.de/bundestagswahlen/2025/ergebnisse/opendata/btw25/csv/kerg.csv",
@@ -65,6 +71,6 @@
         "credential_env": []
       }
     ],
-    "notes": "Amtliches Endergebnis of the Bundestagswahl 2025. Wahlkreis rows carry a three-digit Nr and their Land in gehört zu, Land rows have gehört zu = 99, the Bundesgebiet row has Nr 99. An empty vote cell means the party was not on the ballot there and stays null; Übrige is 0 where no other candidates ran. Re-fetched on 2026-09-12: unchanged since the first capture on 2026-09-08."
+    "notes": "Amtliches Endergebnis of the Bundestagswahl 2025. Wahlkreis rows carry a three-digit Nr and their Land in gehört zu, Land rows have gehört zu = 99, the Bundesgebiet row has Nr 99. An empty vote cell means the party was not on the ballot there and stays null; Übrige is 0 where no other candidates ran. Vorperiode columns hold the previous election, not the reference date. Re-fetched on 2026-09-12: unchanged since the first capture on 2026-09-08."
   }
 }

@@ -263,6 +263,9 @@ def _(load_recipe, pd, picked, recipes):
     _sources = load_recipe(recipes / picked.value).compliance.sources
     pd.DataFrame(
         {
+            "dataset": [_source.title for _source in _sources],
+            "first reference date": [f"{_source.reference_dates.first}" for _source in _sources],
+            "last reference date": [f"{_source.reference_dates.last}" for _source in _sources],
             "source": [_source.attribution for _source in _sources],
             "license": [_source.license for _source in _sources],
             "downloaded by the recipe's author": [f"{_source.retrieved_at:%Y-%m-%d}" for _source in _sources],

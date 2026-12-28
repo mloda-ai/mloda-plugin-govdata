@@ -2,6 +2,9 @@
 real payload."""
 
 import hashlib
+import json
+import re
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -17,7 +20,14 @@ from mloda_plugin_govdata.feature_groups.harmonization.core.reference.sources im
     EUROSTAT_NUTS_CORRESPONDENCE,
     gv_isys_source,
 )
-from mloda_plugin_govdata.recipes import build_recipe, load_recipe, recipe_to_json
+from mloda_plugin_govdata.recipes import (
+    Compliance,
+    ReferenceDates,
+    SourceCompliance,
+    build_recipe,
+    load_recipe,
+    recipe_to_json,
+)
 from scripts.write_recipes import (
     BUNDESTAGSWAHL_2025,
     RECIPES,
@@ -48,6 +58,15 @@ def test_the_file_loads_with_its_compliance_complete(recipes_dir: Path, shipped:
         assert source.modifications, "every source lists what the reader changes"
         assert source.retrieved_at.tzinfo is not None
         assert source.license in LICENSES
+
+
+def test_the_metadata_page_names_every_field_and_shows_a_shipped_block(recipes_dir: Path) -> None:
+    page = (recipes_dir.parent / "docs" / "recipe-metadata.md").read_text(encoding="utf-8")
+    for model in (Compliance, SourceCompliance, ReferenceDates):
+        assert all(f"`{field}`" in page for field in model.model_fields)
+    (example,) = re.findall(r"```json\n(.*?)```", page, re.DOTALL)
+    shipped = json.loads((recipes_dir / "land_population.json").read_text(encoding="utf-8"))
+    assert json.loads(example) == shipped["compliance"]
 
 
 def test_reference_sources_use_the_reader_license_labels() -> None:
@@ -82,3 +101,7 @@ def test_the_pinned_payload_is_what_the_source_serves(shipped: ShippedRecipe) ->
         response = client.get(source.dataset_uri)
     response.raise_for_status()
     assert hashlib.sha256(response.content).hexdigest() == source.sha256
+    if shipped is STUTTGART_POPULATION:
+        cells = {line.split(";")[0] for line in response.content.decode("cp1252").splitlines()[1:]}
+        dates = {datetime.strptime(cell, "%d.%m.%Y").date() for cell in cells}  # noqa: DTZ007
+        assert (source.reference_dates.first, source.reference_dates.last) == (min(dates), max(dates))

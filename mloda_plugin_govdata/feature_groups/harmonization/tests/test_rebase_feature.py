@@ -5,7 +5,7 @@ import dataclasses
 import hashlib
 import json
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -39,7 +39,14 @@ from mloda_plugin_govdata.feature_groups.harmonization.core.rebase import (
 from mloda_plugin_govdata.feature_groups.harmonization.core.reference.download import SourceIntegrityError
 from mloda_plugin_govdata.feature_groups.harmonization.core.reference.sources import BBSR_KREISE, ReferenceCopy
 from mloda_plugin_govdata.feature_groups.harmonization.rebase import KreisRebaseFeature
-from mloda_plugin_govdata.recipes import Compliance, SourceCompliance, build_recipe, parse_recipe, recipe_to_json
+from mloda_plugin_govdata.recipes import (
+    Compliance,
+    ReferenceDates,
+    SourceCompliance,
+    build_recipe,
+    parse_recipe,
+    recipe_to_json,
+)
 
 from .conftest import (
     COCHEM_ZELL_ZIP,
@@ -406,8 +413,13 @@ def test_the_configuration_based_name_round_trips_through_a_recipe(
         Options(group={DestatisReader.__name__: GOETTINGEN_LOCATOR, **YEARS}, context={"in_features": "value"}),
     )
     compliance = Compliance(
+        metadata_version=1,
         sources=[
             SourceCompliance(
+                title="Fortschreibung des Bevölkerungsstandes: Kreise, Stichtag",
+                reference_dates=ReferenceDates(
+                    first=date(2013, 12, 31), last=date(2017, 12, 31), pattern="every 31 December"
+                ),
                 license="DL-DE-BY-2.0",
                 attribution="(c) Statistisches Bundesamt (Destatis), 2026",
                 dataset_uri="https://genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0015",
@@ -415,7 +427,7 @@ def test_the_configuration_based_name_round_trips_through_a_recipe(
                 sha256="0" * 64,
                 credential_env=["GENESIS_TOKEN"],
             )
-        ]
+        ],
     )
     loaded = parse_recipe(recipe_to_json(build_recipe([feature], compliance)))
     table = _run(list(loaded.features))[0]

@@ -11,7 +11,7 @@ import pytest
 from mloda_plugin_govdata.recipes import load_recipe
 from scripts.write_recipes import RECIPES_DIR
 
-from .conftest import FFCSV_FIXTURES, GOETTINGEN_ZIP, LAND_ZIP, REFERENCE_FIXTURES
+from .conftest import FFCSV_FIXTURES, GOETTINGEN_ZIP, LAND_ZIP, REFERENCE_FIXTURES, assert_reference_dates_match
 
 LAND_TABLE_ZIP = FFCSV_FIXTURES / LAND_ZIP
 LAND_RECIPE = RECIPES_DIR / "land_population.json"
@@ -132,6 +132,7 @@ def test_land_population_pins_the_captured_payload() -> None:
     (source,) = load_recipe(LAND_RECIPE).compliance.sources
     assert source.sha256 == hashlib.sha256(LAND_TABLE_ZIP.read_bytes()).hexdigest()
     assert source.credential_env == ["GENESIS_TOKEN"]
+    assert_reference_dates_match(source, LAND_ZIP)
 
 
 def test_recipe_runs_through_mloda_in_a_fresh_process(tmp_path: Path) -> None:

@@ -10,7 +10,7 @@ import respx
 from mloda_plugin_govdata.recipes import load_recipe
 from scripts.write_recipes import FOREIGNERS, GOETTINGEN, KEY, KREIS_FOREIGNERS_SHARE
 
-from .conftest import FFCSV_FIXTURES, FOREIGNERS_ZIP, GOETTINGEN_ZIP, run
+from .conftest import FFCSV_FIXTURES, FOREIGNERS_ZIP, GOETTINGEN_ZIP, assert_reference_dates_match, run
 
 Genesis = Callable[[Mapping[str, str | bytes]], respx.Route]
 SEX_LABEL = "2_variable_attribute_label"
@@ -44,6 +44,8 @@ def test_the_recipe_pins_both_captured_tables(recipes_dir: Path) -> None:
     assert foreigners.sha256 == hashlib.sha256((FFCSV_FIXTURES / FOREIGNERS_ZIP).read_bytes()).hexdigest()
     assert population.sha256 == hashlib.sha256((FFCSV_FIXTURES / GOETTINGEN_ZIP).read_bytes()).hexdigest()
     assert {source.credential_env[0] for source in (foreigners, population)} == {"GENESIS_TOKEN"}
+    assert_reference_dates_match(foreigners, FOREIGNERS_ZIP)
+    assert_reference_dates_match(population, GOETTINGEN_ZIP)
 
 
 @respx.mock
