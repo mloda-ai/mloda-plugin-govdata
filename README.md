@@ -98,7 +98,7 @@ Demo: `uv run marimo edit demos/berlin_wahl_2026_demo.py` takes the Berlin elect
 - [Readers](https://github.com/mloda-ai/mloda-plugin-govdata/blob/main/docs/readers.md): every source, dataset search, `peek`
 - [Destatis options](https://github.com/mloda-ai/mloda-plugin-govdata/blob/main/docs/destatis-options.md) and [credentials](https://github.com/mloda-ai/mloda-plugin-govdata/blob/main/docs/credentials.md)
 - [Harmonization](https://github.com/mloda-ai/mloda-plugin-govdata/blob/main/docs/harmonization.md)
-- [Recipes](https://github.com/mloda-ai/mloda-plugin-govdata/blob/main/docs/recipes.md)
+- [Recipes](https://github.com/mloda-ai/mloda-plugin-govdata/blob/main/docs/recipes.md) and their [metadata standard](https://github.com/mloda-ai/mloda-plugin-govdata/blob/main/docs/recipe-metadata.md)
 - [Architecture](https://github.com/mloda-ai/mloda-plugin-govdata/blob/main/docs/architecture.md) and [adding a reader](https://github.com/mloda-ai/mloda-plugin-govdata/blob/main/docs/adding-a-reader.md)
 
 ## Status

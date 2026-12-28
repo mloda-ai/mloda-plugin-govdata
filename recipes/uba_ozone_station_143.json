@@ -47,8 +47,14 @@
   ],
   "links": [],
   "compliance": {
+    "metadata_version": 1,
     "sources": [
       {
+        "title": "UBA Luftdaten: Ozon, stündlich, Station 143",
+        "reference_dates": {
+          "first": "2025-01-01",
+          "last": "2025-01-01"
+        },
         "license": "LicenseRef-UBA-EGovG-12a",
         "attribution": "Umweltbundesamt, Luftdaten API v4",
         "dataset_uri": "https://luftdaten.umweltbundesamt.de/api/air-data/v4/measures/json?date_from=2025-01-01&time_from=1&date_to=2025-01-01&time_to=24&station=143&component=3&scope=2&lang=en",

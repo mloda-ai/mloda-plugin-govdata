@@ -27,8 +27,15 @@
   ],
   "links": [],
   "compliance": {
+    "metadata_version": 1,
     "sources": [
       {
+        "title": "Einwohner in Stuttgart nach Altersgruppen und Stadtbezirken seit 1986",
+        "reference_dates": {
+          "first": "1986-06-30",
+          "last": "2023-03-31",
+          "pattern": "30 June and 31 December up to 2022, since 2004 also other month ends"
+        },
         "license": "CC-BY-4.0",
         "attribution": "Statistisches Amt der Landeshauptstadt Stuttgart",
         "dataset_uri": "https://opendata.stuttgart.de/dataset/85a06c70-d65e-46fd-861b-2de52c008579/resource/2842140d-8787-475d-b1b9-35a496b503e3/download/einwohner-in-stuttgart-nach-altersgruppen-und-stadtbezirken-seit-1986.csv",
@@ -40,6 +47,6 @@
         "credential_env": []
       }
     ],
-    "notes": "Residents by age group and city district since 1986 (GovData dataset einwohner-nach-altersgruppen-und-stadtbezirken, distribution resolved through CKAN). The Stichtag is 30 June; which annual period a mid-year Stichtag joins to is not decided here."
+    "notes": "Residents by age group and city district since 1986 (GovData dataset einwohner-nach-altersgruppen-und-stadtbezirken, distribution resolved through CKAN). Which annual period a Stichtag inside the year joins to is not decided here."
   }
 }

@@ -78,5 +78,5 @@ Demo: `uv run marimo edit demos/berlin_wahl_2026_demo.py` führt die Berliner Wa
 - [Readers](readers.md): alle Quellen, Datensatzsuche, `peek`
 - [Destatis options](destatis-options.md) und [credentials](credentials.md)
 - [Harmonization](harmonization.md)
-- [Recipes](recipes.md)
+- [Recipes](recipes.md) und ihr [Metadaten-Standard](recipe-metadata.md)
 - [Architecture](architecture.md) und [adding a reader](adding-a-reader.md)

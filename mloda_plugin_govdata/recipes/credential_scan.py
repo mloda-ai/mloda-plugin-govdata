@@ -66,6 +66,11 @@ def reject_credentials(tree: Any) -> None:
             raise ValueError(f"{path}: contains a value of a GENESIS credential set in this environment")
 
 
+def looks_secret(text: str) -> bool:
+    """True for a token-shaped text or one holding a GENESIS credential of this environment."""
+    return _token_shaped(text) or _matches_secret(text, environment_secrets())
+
+
 def _credential_named(key: str) -> bool:
     lowered = key.lower()
     if lowered in CREDENTIAL_KEYS or any(word in lowered for word in CREDENTIAL_KEY_WORDS):

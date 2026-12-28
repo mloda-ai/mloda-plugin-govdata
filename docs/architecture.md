@@ -62,7 +62,7 @@ reader loads nothing outside entries 1 to 3.
   `core/nuts.py`), exported from that package's `__init__.py`, since importing it is what registers it.
   A wrapper whose output has other rows than its input declares `replaces_rows()` (see `rebase.py`).
   Document it in [harmonization.md](harmonization.md).
-- **Add a recipe:** [recipes.md](recipes.md). Add its definition to `RECIPES` in the repository-root `scripts/write_recipes.py`
+- **Add a recipe:** [recipes.md](recipes.md) and the [metadata checklist](recipe-metadata.md#checklist-for-a-new-or-renewed-recipe). Add its definition to `RECIPES` in the repository-root `scripts/write_recipes.py`
   and run `uv run python scripts/write_recipes.py`; `recipes/tests/test_shipped.py` pins each file to its
   definition and its plan to its lock, and fails on a file under the root `recipes/` that has none.
 

@@ -23,8 +23,14 @@
   ],
   "links": [],
   "compliance": {
+    "metadata_version": 1,
     "sources": [
       {
+        "title": "Fortschreibung des Bevölkerungsstandes: Bundesländer, Stichtag",
+        "reference_dates": {
+          "first": "2024-12-31",
+          "last": "2024-12-31"
+        },
         "license": "DL-DE-BY-2.0",
         "attribution": "(c) Statistisches Bundesamt (Destatis), 2026",
         "dataset_uri": "https://genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0010",

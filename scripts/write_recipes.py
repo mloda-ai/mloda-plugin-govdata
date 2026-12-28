@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -39,7 +39,14 @@ from mloda_plugin_govdata.feature_groups.land_population_per_voter import (
     LAND_LOCATOR,
     LAND_YEAR,
 )
-from mloda_plugin_govdata.recipes import Compliance, LoadedRecipe, SourceCompliance, load_recipe, write_recipe
+from mloda_plugin_govdata.recipes import (
+    Compliance,
+    LoadedRecipe,
+    ReferenceDates,
+    SourceCompliance,
+    load_recipe,
+    write_recipe,
+)
 
 RECIPES_DIR = Path(__file__).resolve().parents[1] / "recipes"
 DESTATIS_ATTRIBUTION = "(c) Statistisches Bundesamt (Destatis), 2026"
@@ -47,6 +54,11 @@ DESTATIS_MODIFICATIONS = [
     "ffcsv reply parsed into a typed table; the raw value sign is kept in value_marker",
     "time normalized to the calendar year of the Stichtag",
 ]
+DESTATIS_TITLES = {
+    "12411-0010": "Fortschreibung des Bevölkerungsstandes: Bundesländer, Stichtag",
+    "12411-0015": "Fortschreibung des Bevölkerungsstandes: Kreise, Stichtag",
+    "12521-0040": "Ausländer: Kreise, Stichtag, Geschlecht",
+}
 KERG_URL = "https://www.bundeswahlleiterin.de/bundestagswahlen/2025/ergebnisse/opendata/btw25/csv/kerg.csv"
 STUTTGART_URL = (
     "https://opendata.stuttgart.de/dataset/85a06c70-d65e-46fd-861b-2de52c008579/resource/"
@@ -99,9 +111,17 @@ def _at(year: int, month: int, day: int) -> datetime:
     return datetime(year, month, day, tzinfo=UTC)
 
 
-def _destatis(table: str, retrieved_at: datetime, sha256: str, *extra: str) -> SourceCompliance:
+def _on(day: date) -> ReferenceDates:
+    return ReferenceDates(first=day, last=day)
+
+
+def _destatis(locator: dict[str, Any], retrieved_at: datetime, sha256: str, *extra: str) -> SourceCompliance:
+    table = locator["name"]
     statistic = table.split("-")[0]
+    first, last = date(locator["startyear"], 12, 31), date(locator["endyear"], 12, 31)
     return SourceCompliance(
+        title=DESTATIS_TITLES[table],
+        reference_dates=ReferenceDates(first=first, last=last, pattern=None if first == last else "every 31 December"),
         license=DL_DE_BY_2_0,
         attribution=DESTATIS_ATTRIBUTION,
         dataset_uri=f"https://genesis.destatis.de/datenbank/online/statistic/{statistic}/table/{table}",
@@ -117,6 +137,8 @@ def _destatis_features(locator: dict[str, Any], *names: str) -> list[Feature]:
 
 
 KERG_SOURCE = SourceCompliance(
+    title="Bundestagswahl 2025: Amtliches Endergebnis (kerg.csv)",
+    reference_dates=_on(BTW25_ELECTION_DATE),
     license=DL_DE_BY_2_0,
     attribution="(c) Die Bundeswahlleiterin, Wiesbaden 2025",
     dataset_uri=KERG_URL,
@@ -134,15 +156,22 @@ KREIS_POPULATION_REBASED = ShippedRecipe(
         )
     ],
     Compliance(
+        metadata_version=1,
         sources=[
             _destatis(
-                "12411-0015",
+                GOETTINGEN,
                 _at(2026, 9, 12),
                 GOETTINGEN_SHA256,
                 "re-based onto the 31.12.2016 Gebietsstand with the BBSR key sheet 2015-2016; every row carries its "
                 "flag, source keys, issues, and the key-sheet provenance",
             ),
             SourceCompliance(
+                title="BBSR Umsteigeschlüssel Kreise, sheet 2015-2016",
+                reference_dates=ReferenceDates(
+                    first=date(2015, 12, 31),
+                    last=date(2016, 12, 31),
+                    pattern="the two territorial states the sheet links",
+                ),
                 license=BBSR_KREISE.license,
                 attribution=BBSR_KREISE.attribution,
                 dataset_uri=BBSR_KREISE.url,
@@ -170,9 +199,10 @@ KREIS_FOREIGNERS_SHARE = ShippedRecipe(
         *_destatis_features(GOETTINGEN, KEY, "time", "value", "value_marker"),
     ],
     Compliance(
+        metadata_version=1,
         sources=[
-            _destatis("12521-0040", _at(2026, 9, 12), FOREIGNERS_SHA256),
-            _destatis("12411-0015", _at(2026, 9, 12), GOETTINGEN_SHA256),
+            _destatis(FOREIGNERS, _at(2026, 9, 12), FOREIGNERS_SHA256),
+            _destatis(GOETTINGEN, _at(2026, 9, 12), GOETTINGEN_SHA256),
         ],
         notes=(
             "Rate with denominator: Ausländer (BEV027) over Bevölkerungsstand (BEVSTD) per Kreis and Stichtag, the "
@@ -195,7 +225,8 @@ LAND_POPULATION_PER_VOTER = ShippedRecipe(
         ),
     ],
     Compliance(
-        sources=[_destatis("12411-0010", _at(2026, 9, 8), LAND_SHA256), KERG_SOURCE],
+        metadata_version=1,
+        sources=[_destatis(LAND_LOCATOR, _at(2026, 9, 8), LAND_SHA256), KERG_SOURCE],
         notes=(
             "Population per eligible voter by Land. Join year: an election joins the last Destatis Stichtag on or "
             f"before its date, so the Bundestagswahl of {BTW25_ELECTION_DATE.strftime('%d.%m.%Y')} joins the "
@@ -217,7 +248,8 @@ LAND_POPULATION = ShippedRecipe(
     "land_population.json",
     _destatis_features(LAND_LOCATOR, KEY, "value"),
     Compliance(
-        sources=[_destatis("12411-0010", _at(2026, 9, 8), LAND_SHA256)],
+        metadata_version=1,
+        sources=[_destatis(LAND_LOCATOR, _at(2026, 9, 8), LAND_SHA256)],
         notes=f"Fortschreibung des Bevölkerungsstandes, Stichtag {LAND_YEAR}-12-31, all 16 Länder (DLAND 01 to 16).",
     ),
 )
@@ -229,8 +261,15 @@ STUTTGART_POPULATION = ShippedRecipe(
         for name in ("Stichtag", "Stadtbezirk", "Alter in 10 Gruppen", "Einwohner")
     ],
     Compliance(
+        metadata_version=1,
         sources=[
             SourceCompliance(
+                title="Einwohner in Stuttgart nach Altersgruppen und Stadtbezirken seit 1986",
+                reference_dates=ReferenceDates(
+                    first=date(1986, 6, 30),
+                    last=date(2023, 3, 31),
+                    pattern="30 June and 31 December up to 2022, since 2004 also other month ends",
+                ),
                 license=CC_BY_4_0,
                 attribution="Statistisches Amt der Landeshauptstadt Stuttgart",
                 dataset_uri=STUTTGART_URL,
@@ -241,8 +280,8 @@ STUTTGART_POPULATION = ShippedRecipe(
         ],
         notes=(
             "Residents by age group and city district since 1986 (GovData dataset "
-            f"{POPULATION_SLUG}, distribution resolved through CKAN). The Stichtag is 30 June; which annual "
-            "period a mid-year Stichtag joins to is not decided here."
+            f"{POPULATION_SLUG}, distribution resolved through CKAN). Which annual period a Stichtag "
+            "inside the year joins to is not decided here."
         ),
     ),
 )
@@ -263,11 +302,13 @@ BUNDESTAGSWAHL_2025 = ShippedRecipe(
         )
     ],
     Compliance(
+        metadata_version=1,
         sources=[KERG_SOURCE],
         notes=(
             "Amtliches Endergebnis of the Bundestagswahl 2025. Wahlkreis rows carry a three-digit Nr and their Land "
             "in gehört zu, Land rows have gehört zu = 99, the Bundesgebiet row has Nr 99. An empty vote cell means "
             "the party was not on the ballot there and stays null; Übrige is 0 where no other candidates ran. "
+            "Vorperiode columns hold the previous election, not the reference date. "
             "Re-fetched on 2026-09-12: unchanged since the first capture on 2026-09-08."
         ),
     ),
@@ -277,8 +318,11 @@ UBA_OZONE_STATION_143 = ShippedRecipe(
     "uba_ozone_station_143.json",
     [Feature(name, options=UBA_OPTIONS) for name in ("station_id", "date_start", "value", "index")],
     Compliance(
+        metadata_version=1,
         sources=[
             SourceCompliance(
+                title="UBA Luftdaten: Ozon, stündlich, Station 143",
+                reference_dates=_on(date(2025, 1, 1)),
                 license=UBA_LICENSE,
                 attribution="Umweltbundesamt, Luftdaten API v4",
                 dataset_uri=UBA_URL,

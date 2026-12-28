@@ -3,7 +3,7 @@
 import inspect
 import json
 import sqlite3
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -17,6 +17,7 @@ from mloda_plugin_govdata.feature_groups.land_population_per_voter import LAND_L
 from mloda_plugin_govdata.recipes import (
     Compliance,
     RecipeError,
+    ReferenceDates,
     SourceCompliance,
     build_recipe,
     load_recipe,
@@ -29,8 +30,11 @@ from scripts.write_recipes import KERG_URL, LAND_SHA256
 
 BERLIN_URL = "https://www.wahlen-berlin.de/wahlen/BE2023/AFSPRAES/agh/Datenexport_AGH2023_Zweitstimme_W_BE.csv"
 COMPLIANCE = Compliance(
+    metadata_version=1,
     sources=[
         SourceCompliance(
+            title="Fortschreibung des Bevölkerungsstandes: Bundesländer, Stichtag",
+            reference_dates=ReferenceDates(first=date(2024, 12, 31), last=date(2024, 12, 31)),
             license="DL-DE-BY-2.0",
             attribution="(c) Statistisches Bundesamt (Destatis), 2026",
             dataset_uri="https://genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0010",
@@ -38,7 +42,7 @@ COMPLIANCE = Compliance(
             sha256=LAND_SHA256,
             credential_env=["GENESIS_TOKEN"],
         )
-    ]
+    ],
 )
 
 

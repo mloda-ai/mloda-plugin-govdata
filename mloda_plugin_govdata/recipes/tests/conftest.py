@@ -1,9 +1,11 @@
 """Offline mocks for the shipped recipes: every reader answers from a committed fixture, never the network."""
 
+import csv
 import io
 import json
 import zipfile
 from collections.abc import Callable, Iterable, Mapping
+from datetime import date
 from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import parse_qs
@@ -23,6 +25,7 @@ from mloda_plugin_govdata.feature_groups.govdata import (
 from mloda_plugin_govdata.feature_groups.harmonization.core.reference.bbsr import parse_bbsr_kreise_workbook
 from mloda_plugin_govdata.feature_groups.harmonization.core.reference.sources import BBSR_KREISE
 from mloda_plugin_govdata.feature_groups.harmonization.rebase import KreisRebaseFeature
+from mloda_plugin_govdata.recipes import SourceCompliance
 from scripts.write_recipes import KERG_URL, RECIPES_DIR, UBA_URL
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -60,6 +63,14 @@ def ffcsv_zip_with_rows(zip_bytes: bytes, edit: Callable[[str], str]) -> bytes:
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(member, ("﻿" + header + "".join(edit(row) for row in rows)).encode("utf-8"))
     return out.getvalue()
+
+
+def assert_reference_dates_match(source: SourceCompliance, fixture_zip: str) -> None:
+    with zipfile.ZipFile(FFCSV_FIXTURES / fixture_zip) as archive:
+        (member,) = archive.namelist()
+        rows = csv.DictReader(archive.read(member).decode("utf-8-sig").splitlines(), delimiter=";")
+        dates = {date.fromisoformat(row["time"]) for row in rows}
+    assert (source.reference_dates.first, source.reference_dates.last) == (min(dates), max(dates))
 
 
 @pytest.fixture

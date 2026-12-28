@@ -30,8 +30,9 @@ def test_stuttgart_population_runs(recipes_dir: Path, stuttgart: Mock) -> None:
     assert table.num_rows == 1000
     assert table.schema.field("Stichtag").type == pa.date32()
     assert table.schema.field("Einwohner").type == pa.int64()
-    assert table.column("Stichtag").to_pylist()[0] == date(1986, 6, 30)
-    assert recipe.compliance.sources[0].credential_env == []
+    (source,) = recipe.compliance.sources
+    assert table.column("Stichtag").to_pylist()[0] == source.reference_dates.first == date(1986, 6, 30)
+    assert source.credential_env == []
 
 
 @respx.mock
@@ -68,7 +69,10 @@ def test_bundestagswahl_zero_vs_missing_not_on_the_ballot_is_null_and_no_others_
 
 def test_uba_ozone_pins_the_captured_reply(recipes_dir: Path) -> None:
     (source,) = load_recipe(recipes_dir / UBA_OZONE_STATION_143.file).compliance.sources
-    assert source.sha256 == hashlib.sha256((GOVDATA_FIXTURES / "uba_measures.json").read_bytes()).hexdigest()
+    reply = (GOVDATA_FIXTURES / "uba_measures.json").read_bytes()
+    assert source.sha256 == hashlib.sha256(reply).hexdigest()
+    (day,) = {start[:10] for start in json.loads(reply)["data"]["143"]}
+    assert source.reference_dates.first == source.reference_dates.last == date.fromisoformat(day)
 
 
 @respx.mock

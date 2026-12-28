@@ -99,8 +99,14 @@
     }
   ],
   "compliance": {
+    "metadata_version": 1,
     "sources": [
       {
+        "title": "Fortschreibung des Bevölkerungsstandes: Bundesländer, Stichtag",
+        "reference_dates": {
+          "first": "2024-12-31",
+          "last": "2024-12-31"
+        },
         "license": "DL-DE-BY-2.0",
         "attribution": "(c) Statistisches Bundesamt (Destatis), 2026",
         "dataset_uri": "https://genesis.destatis.de/datenbank/online/statistic/12411/table/12411-0010",
@@ -115,6 +121,11 @@
         ]
       },
       {
+        "title": "Bundestagswahl 2025: Amtliches Endergebnis (kerg.csv)",
+        "reference_dates": {
+          "first": "2025-02-23",
+          "last": "2025-02-23"
+        },
         "license": "DL-DE-BY-2.0",
         "attribution": "(c) Die Bundeswahlleiterin, Wiesbaden 2025",
         "dataset_uri": "https://www.bundeswahlleiterin.de/bundestagswahlen/2025/ergebnisse/opendata/btw25/csv/kerg.csv",
